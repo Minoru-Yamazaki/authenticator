@@ -3,13 +3,13 @@ package br.com.authenticator.core.application.usecase;
 import br.com.authenticator.core.application.port.outbound.RefreshTokenRepository;
 import br.com.authenticator.core.application.port.outbound.TokenService;
 import br.com.authenticator.core.application.port.outbound.UserRepository;
+import br.com.authenticator.core.domain.entity.RefreshToken;
 import br.com.authenticator.core.domain.entity.User;
 import br.com.authenticator.core.domain.exceptions.DomainException;
 import br.com.authenticator.inbound.dto.request.RefreshRequest;
 import br.com.authenticator.inbound.dto.response.TokenResponse;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
@@ -24,7 +24,7 @@ import java.util.Base64;
  * A revogação do token antigo e a persistência do novo ocorrem na mesma transação.
  */
 @AllArgsConstructor
-public class RefreshToken {
+public class RefreshTokenUseCase {
 
     private static final int REFRESH_TOKEN_BYTES = 32;
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
@@ -34,11 +34,14 @@ public class RefreshToken {
     private final TokenService tokenService;
     private final long refreshTokenExpirationMs;
 
-    @Transactional
     public TokenResponse execute(RefreshRequest request) {
         String incomingHash = Login.hashToken(request.refreshToken());
 
-        br.com.authenticator.core.domain.entity.RefreshToken existing = refreshTokenRepository.findByTokenHash(incomingHash)
+        // Lock pessimista: garante que apenas uma transação simultânea consiga
+        // ler e consumir este token. Sem isso, duas requisições concorrentes com
+        // o mesmo token passariam pela checagem isRevoked() antes de qualquer
+        // delas confirmar a revogação — emitindo dois novos tokens válidos.
+        RefreshToken existing = refreshTokenRepository.findByTokenHashForUpdate(incomingHash)
                 .orElseThrow(DomainException::invalidCredentials);
 
         if (existing.isRevoked()) {
@@ -62,14 +65,14 @@ public class RefreshToken {
         String rawNew = generateRawToken();
         String hashNew = Login.hashToken(rawNew);
 
-        br.com.authenticator.core.domain.entity.RefreshToken newToken = br.com.authenticator.core.domain.entity.RefreshToken.builder()
+        RefreshToken newToken = RefreshToken.builder()
                 .userId(user.getId())
                 .familyId(existing.getFamilyId())
                 .tokenHash(hashNew)
                 .expiresAt(Instant.now().plusMillis(refreshTokenExpirationMs))
                 .build();
 
-        br.com.authenticator.core.domain.entity.RefreshToken saved = refreshTokenRepository.save(newToken);
+        RefreshToken saved = refreshTokenRepository.save(newToken);
 
         // Revoga o token antigo apontando para o novo — tudo na mesma transação
         existing.revoke(saved.getId());

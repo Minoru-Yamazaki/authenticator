@@ -2,7 +2,7 @@ package br.com.authenticator.inbound.controller;
 
 import br.com.authenticator.core.application.usecase.Login;
 import br.com.authenticator.core.application.usecase.Logout;
-import br.com.authenticator.core.application.usecase.RefreshToken;
+import br.com.authenticator.core.application.usecase.RefreshTokenUseCase;
 import br.com.authenticator.core.application.usecase.RegisterUser;
 import br.com.authenticator.inbound.dto.request.LoginRequest;
 import br.com.authenticator.inbound.dto.request.LogoutRequest;
@@ -22,7 +22,7 @@ public class AuthController {
 
     private final RegisterUser registerUser;
     private final Login login;
-    private final RefreshToken refreshToken;
+    private final RefreshTokenUseCase refreshTokenUseCase;
     private final Logout logout;
 
     @PostMapping("/register")
@@ -38,7 +38,7 @@ public class AuthController {
 
     @PostMapping("/refresh")
     public TokenResponse refresh(@Valid @RequestBody RefreshRequest request) {
-        return refreshToken.execute(request);
+        return refreshTokenUseCase.execute(request);
     }
 
     @PostMapping("/logout")
