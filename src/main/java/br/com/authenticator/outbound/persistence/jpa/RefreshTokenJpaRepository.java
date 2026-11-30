@@ -1,7 +1,9 @@
 package br.com.authenticator.outbound.persistence.jpa;
 
 import br.com.authenticator.core.domain.entity.RefreshToken;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
@@ -13,6 +15,14 @@ import java.util.UUID;
 public interface RefreshTokenJpaRepository extends JpaRepository<RefreshToken, UUID> {
 
     Optional<RefreshToken> findByTokenHash(String tokenHash);
+
+    /**
+     * Busca o token pelo hash e adquire um lock pessimista (SELECT ... FOR UPDATE),
+     * garantindo que apenas uma transação por vez possa consumir um dado refresh token.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT t FROM RefreshToken t WHERE t.tokenHash = :tokenHash")
+    Optional<RefreshToken> findByTokenHashForUpdate(String tokenHash);
 
     List<RefreshToken> findByFamilyId(UUID familyId);
 
