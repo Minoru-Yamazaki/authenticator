@@ -26,6 +26,9 @@ public class JwtConfig {
     @Value("${jwt.issuer}")
     private String issuer;
 
+    @Value("${jwt.audience}")
+    private String audience;
+
     @Bean
     public RSAPrivateKey rsaPrivateKey() {
         return RsaKeyLoader.loadPrivateKey(privateKeyResource);
@@ -38,7 +41,7 @@ public class JwtConfig {
 
     @Bean
     public TokenService tokenService(RSAPrivateKey rsaPrivateKey, RSAPublicKey rsaPublicKey) {
-        return new JwtTokenService(rsaPrivateKey, rsaPublicKey, accessTokenExpirationMs, issuer);
+        return new JwtTokenService(rsaPrivateKey, rsaPublicKey, accessTokenExpirationMs, issuer, audience);
     }
 
 }

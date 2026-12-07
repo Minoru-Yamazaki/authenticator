@@ -12,7 +12,6 @@ import org.slf4j.LoggerFactory;
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
 import java.util.Date;
-import java.util.stream.Collectors;
 
 /**
  * Implementação do TokenService usando JWT RS256 (JJWT 0.12.x).
@@ -27,22 +26,19 @@ public class JwtTokenService implements TokenService {
     private final RSAPublicKey publicKey;
     private final long accessTokenExpirationMs;
     private final String issuer;
+    private final String audience;
 
     @Override
     public String generateAccessToken(User user) {
         long now = System.currentTimeMillis();
 
-        String roles = user.getRoles().stream()
-                .map(r -> "ROLE_" + r.name())
-                .collect(Collectors.joining(","));
-
         return Jwts.builder()
                 .subject(user.getId().toString())
                 .issuer(issuer)
-                .claim("roles", roles)
+                .audience().add(audience).and()
                 .issuedAt(new Date(now))
                 .expiration(new Date(now + accessTokenExpirationMs))
-                .signWith(privateKey)
+                .signWith(privateKey, Jwts.SIG.RS256)
                 .compact();
     }
 
@@ -66,6 +62,7 @@ public class JwtTokenService implements TokenService {
         return Jwts.parser()
                 .verifyWith(publicKey)
                 .requireIssuer(issuer)
+                .requireAudience(audience)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
