@@ -1,5 +1,7 @@
 package br.com.authenticator.core.application.usecase;
 
+import br.com.authenticator.core.application.port.inbound.LoginCommand;
+import br.com.authenticator.core.application.port.inbound.TokenResult;
 import br.com.authenticator.core.application.port.outbound.PasswordEncoder;
 import br.com.authenticator.core.application.port.outbound.RefreshTokenRepository;
 import br.com.authenticator.core.application.port.outbound.TokenService;
@@ -8,8 +10,6 @@ import br.com.authenticator.core.domain.entity.RefreshToken;
 import br.com.authenticator.core.domain.entity.User;
 import br.com.authenticator.core.domain.exceptions.DomainException;
 import br.com.authenticator.core.domain.valueobject.Email;
-import br.com.authenticator.inbound.dto.request.LoginRequest;
-import br.com.authenticator.inbound.dto.response.TokenResponse;
 import lombok.AllArgsConstructor;
 
 import java.security.SecureRandom;
@@ -33,8 +33,8 @@ public class Login {
     private final RefreshTokenRepository refreshTokenRepository;
     private final long refreshTokenExpirationMs;
 
-    public TokenResponse execute(LoginRequest request) {
-        Email email = Email.of(request.email());
+    public TokenResult execute(LoginCommand command) {
+        Email email = Email.of(command.email());
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(DomainException::invalidCredentials);
@@ -43,7 +43,7 @@ public class Login {
             throw DomainException.invalidCredentials();
         }
 
-        if (!passwordEncoder.matches(request.password(), user.getPasswordHash().getValue())) {
+        if (!passwordEncoder.matches(command.password(), user.getPasswordHash().getValue())) {
             throw DomainException.invalidCredentials();
         }
 
@@ -60,7 +60,7 @@ public class Login {
 
         refreshTokenRepository.save(refreshToken);
 
-        return new TokenResponse(accessToken, rawRefreshToken);
+        return new TokenResult(accessToken, rawRefreshToken);
     }
 
     private String generateRawToken() {

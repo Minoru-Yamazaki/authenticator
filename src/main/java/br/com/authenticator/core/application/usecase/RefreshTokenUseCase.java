@@ -1,15 +1,16 @@
 package br.com.authenticator.core.application.usecase;
 
+import br.com.authenticator.core.application.port.inbound.RefreshTokenCommand;
+import br.com.authenticator.core.application.port.inbound.TokenResult;
 import br.com.authenticator.core.application.port.outbound.RefreshTokenRepository;
 import br.com.authenticator.core.application.port.outbound.TokenService;
 import br.com.authenticator.core.application.port.outbound.UserRepository;
 import br.com.authenticator.core.domain.entity.RefreshToken;
 import br.com.authenticator.core.domain.entity.User;
 import br.com.authenticator.core.domain.exceptions.DomainException;
-import br.com.authenticator.inbound.dto.request.RefreshRequest;
-import br.com.authenticator.inbound.dto.response.TokenResponse;
-import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
@@ -34,8 +35,9 @@ public class RefreshTokenUseCase {
     private final TokenService tokenService;
     private final long refreshTokenExpirationMs;
 
-    public TokenResponse execute(RefreshRequest request) {
-        String incomingHash = Login.hashToken(request.refreshToken());
+    @Transactional
+    public TokenResult execute(RefreshTokenCommand command) {
+        String incomingHash = Login.hashToken(command.refreshToken());
 
         // Lock pessimista: garante que apenas uma transação simultânea consiga
         // ler e consumir este token. Sem isso, duas requisições concorrentes com
@@ -79,7 +81,7 @@ public class RefreshTokenUseCase {
         refreshTokenRepository.save(existing);
 
         String accessToken = tokenService.generateAccessToken(user);
-        return new TokenResponse(accessToken, rawNew);
+        return new TokenResult(accessToken, rawNew);
     }
 
     private String generateRawToken() {

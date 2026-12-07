@@ -1,28 +1,31 @@
 package br.com.authenticator.core.application.usecase;
 
+import br.com.authenticator.core.application.port.inbound.LogoutCommand;
 import br.com.authenticator.core.application.port.outbound.RefreshTokenRepository;
-import br.com.authenticator.inbound.dto.request.LogoutRequest;
 import lombok.AllArgsConstructor;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Caso de uso: logout — revoga o refresh token da sessão atual.
+ * Caso de uso: logout — revoga toda a família do refresh token apresentado.
+ *
+ * Revogar a família inteira garante que tokens anteriores da mesma cadeia de
+ * rotação que possam ter vazado também sejam invalidados, não apenas o token
+ * atual. Sem isso, um atacante com um token mais antigo da família continuaria
+ * com acesso válido mesmo após o usuário fazer logout.
+ *
+ * É idempotente: tokens inexistentes ou de família já revogada não geram erro.
  */
 @AllArgsConstructor
 public class Logout {
 
     private final RefreshTokenRepository refreshTokenRepository;
 
-    public void execute(LogoutRequest request) {
-        String tokenHash = Login.hashToken(request.refreshToken());
+    @Transactional
+    public void execute(LogoutCommand command) {
+        String tokenHash = Login.hashToken(command.refreshToken());
 
         refreshTokenRepository.findByTokenHash(tokenHash)
-                .ifPresent(token -> {
-                    if (!token.isRevoked()) {
-                        token.revoke();
-                        refreshTokenRepository.save(token);
-                    }
-                });
-        // Sem erro caso o token não exista ou já esteja revogado — idempotente
+                .ifPresent(token -> refreshTokenRepository.revokeAllByFamilyId(token.getFamilyId()));
     }
 
 }

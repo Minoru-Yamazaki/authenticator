@@ -1,5 +1,6 @@
 package br.com.authenticator.core.application.usecase;
 
+import br.com.authenticator.core.application.port.inbound.RegisterUserCommand;
 import br.com.authenticator.core.application.port.outbound.PasswordEncoder;
 import br.com.authenticator.core.application.port.outbound.UserRepository;
 import br.com.authenticator.core.domain.entity.User;
@@ -7,8 +8,6 @@ import br.com.authenticator.core.domain.enums.Role;
 import br.com.authenticator.core.domain.exceptions.DomainException;
 import br.com.authenticator.core.domain.valueobject.Email;
 import br.com.authenticator.core.domain.valueobject.PasswordHash;
-import br.com.authenticator.inbound.dto.request.RegisterRequest;
-import br.com.authenticator.inbound.dto.response.UserResponse;
 import lombok.AllArgsConstructor;
 
 import java.util.EnumSet;
@@ -20,34 +19,36 @@ import java.util.EnumSet;
 @AllArgsConstructor
 public class RegisterUser {
 
+    private static final int MIN_PASSWORD_LENGTH = 8;
+
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public UserResponse execute(RegisterRequest request) {
-        Email email = Email.of(request.email());
+    public User execute(RegisterUserCommand command) {
+        Email email = Email.of(command.email());
 
         if (userRepository.existsByEmail(email)) {
             throw DomainException.emailAlreadyInUse();
         }
 
-        validatePassword(request.password());
+        validatePassword(command.password());
 
-        PasswordHash hash = PasswordHash.of(passwordEncoder.encode(request.password()));
+        PasswordHash hash = PasswordHash.of(passwordEncoder.encode(command.password()));
 
         User user = User.builder()
-                .name(request.name())
+                .name(command.name())
                 .email(email)
                 .passwordHash(hash)
                 .roles(EnumSet.of(Role.USER))
                 .build();
 
-        User saved = userRepository.save(user);
-        return UserResponse.from(saved);
+        return userRepository.save(user);
     }
 
     private void validatePassword(String password) {
-        if (password == null || password.length() < 8) {
-            throw DomainException.passwordPolicyViolation("Password must be at least 8 characters.");
+        if (password == null || password.length() < MIN_PASSWORD_LENGTH) {
+            throw DomainException.passwordPolicyViolation(
+                    "Password must be at least " + MIN_PASSWORD_LENGTH + " characters.");
         }
         boolean hasUpper = password.chars().anyMatch(Character::isUpperCase);
         boolean hasDigit = password.chars().anyMatch(Character::isDigit);
