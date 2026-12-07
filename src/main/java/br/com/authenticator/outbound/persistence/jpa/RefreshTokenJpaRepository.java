@@ -26,12 +26,12 @@ public interface RefreshTokenJpaRepository extends JpaRepository<RefreshToken, U
 
     List<RefreshToken> findByFamilyId(UUID familyId);
 
-    @Modifying
-    @Query("UPDATE RefreshToken t SET t.revokedAt = :now WHERE t.familyId = :familyId AND t.revokedAt IS NULL")
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("UPDATE RefreshToken t SET t.revokedAt = :now, t.updatedAt = :now WHERE t.familyId = :familyId AND t.revokedAt IS NULL")
     void revokeAllByFamilyId(UUID familyId, Instant now);
 
-    @Modifying
-    @Query("UPDATE RefreshToken t SET t.revokedAt = :now WHERE t.userId = :userId AND t.revokedAt IS NULL")
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("UPDATE RefreshToken t SET t.revokedAt = :now, t.updatedAt = :now WHERE t.userId = :userId AND t.revokedAt IS NULL")
     void revokeAllByUserId(UUID userId, Instant now);
 
 }
