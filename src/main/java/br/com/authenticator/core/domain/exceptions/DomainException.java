@@ -11,32 +11,16 @@ public class DomainException extends RuntimeException {
 
 	private final int statusCode;
 
-	private String type;
+	private final String type;
 
-	private String detail;
+	private final String detail;
 
-	public DomainException(String code, String message, int statusCode) {
-		super(message);
-		this.code = code;
-		this.statusCode = statusCode;
-	}
-
-	public DomainException(String code, String message) {
-		super(message);
-		this.code = code;
-		this.statusCode = 400;
-	}
-
-	public DomainException(String code, String message, int statusCode, String type, String detail) {
+	private DomainException(String code, String message, int statusCode, String type, String detail) {
 		super(message);
 		this.code = code;
 		this.statusCode = statusCode;
 		this.type = type;
 		this.detail = detail;
-	}
-
-	public static DomainException of(String code, String message) {
-		return new DomainException(code, message);
 	}
 
 	public static DomainException userNotFound(UUID userId) {
@@ -67,6 +51,12 @@ public class DomainException extends RuntimeException {
 		return new DomainException("COD-005", "Email already in use", 409,
 				"urn:authentication-service:email-conflict",
 				"An account with this email already exists.");
+	}
+
+	public static DomainException invalidEmailFormat() {
+		return new DomainException("COD-006", "Invalid email format", 422,
+				"urn:authentication-service:invalid-email-format",
+				"The provided email address does not have a valid format.");
 	}
 
 }
