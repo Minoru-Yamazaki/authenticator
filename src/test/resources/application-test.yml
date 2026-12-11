@@ -1,0 +1,28 @@
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # URL, username e password são injetados automaticamente pelo @ServiceConnection
+  jpa:
+    hibernate:
+      ddl-auto: validate
+#      ddl-auto: update
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+security:
+  cors:
+    allowed-origins: http://localhost:3000
+
+jwt:
+  private-key-path: classpath:keys/private.pem
+  public-key-path: classpath:keys/public.pem
+  access-token-expiration-ms: 900000
+  refresh-token-expiration-ms: 604800000
+  issuer: authentication-service
+  audience: authenticator-api
+
+logging:
+  level:
+    br.com.authenticator: DEBUG
