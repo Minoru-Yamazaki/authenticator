@@ -22,6 +22,7 @@ jwt:
   access-token-expiration-ms: ${JWT_ACCESS_TOKEN_EXPIRATION_MS:900000}       # 15 minutos
   refresh-token-expiration-ms: ${JWT_REFRESH_TOKEN_EXPIRATION_MS:604800000}  # 7 dias
   issuer: ${JWT_ISSUER:authentication-service}
+  audience: ${JWT_AUDIENCE:authenticator-api}
 
 logging:
   level:

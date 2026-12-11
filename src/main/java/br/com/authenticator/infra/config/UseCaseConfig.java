@@ -36,11 +36,11 @@ public class UseCaseConfig {
     }
 
     @Bean
-    public RefreshToken refreshTokenUseCase(
+    public RefreshTokenUseCase refreshTokenUseCase(
             RefreshTokenRepository refreshTokenRepository,
             UserRepository userRepository,
             TokenService tokenService) {
-        return new RefreshToken(refreshTokenRepository, userRepository, tokenService, refreshTokenExpirationMs);
+        return new RefreshTokenUseCase(refreshTokenRepository, userRepository, tokenService, refreshTokenExpirationMs);
     }
 
     @Bean

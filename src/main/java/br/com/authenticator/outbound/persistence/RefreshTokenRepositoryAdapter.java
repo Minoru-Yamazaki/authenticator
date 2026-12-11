@@ -28,6 +28,11 @@ public class RefreshTokenRepositoryAdapter implements RefreshTokenRepository {
     }
 
     @Override
+    public Optional<RefreshToken> findByTokenHashForUpdate(String tokenHash) {
+        return jpaRepository.findByTokenHashForUpdate(tokenHash);
+    }
+
+    @Override
     public List<RefreshToken> findByFamilyId(UUID familyId) {
         return jpaRepository.findByFamilyId(familyId);
     }

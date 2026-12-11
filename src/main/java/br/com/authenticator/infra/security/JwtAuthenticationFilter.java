@@ -4,6 +4,7 @@ import br.com.authenticator.core.application.port.outbound.TokenService;
 import br.com.authenticator.core.application.port.outbound.UserRepository;
 import br.com.authenticator.core.domain.entity.User;
 import br.com.authenticator.core.domain.enums.Role;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -11,6 +12,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -73,8 +75,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     new UsernamePasswordAuthenticationToken(userId, null, authorities);
 
             SecurityContextHolder.getContext().setAuthentication(auth);
-        } catch (Exception e) {
+        } catch (DataAccessException e) {
+            log.error("Infrastructure failure during JWT authentication: {}", e.getMessage(), e);
+            throw new ServletException("Infrastructure failure during authentication", e);
+        } catch (JwtException | IllegalArgumentException e) {
             log.debug("Failed to set authentication from JWT: {}", e.getMessage());
+        } catch (Exception e) {
+            log.error("Unexpected failure during JWT authentication: {}", e.getMessage(), e);
+            throw new ServletException("Unexpected failure during authentication", e);
         }
 
         chain.doFilter(request, response);

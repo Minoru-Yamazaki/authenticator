@@ -12,6 +12,13 @@ public interface RefreshTokenRepository {
 
     Optional<RefreshToken> findByTokenHash(String tokenHash);
 
+    /**
+     * Busca o token pelo hash adquirindo lock exclusivo (SELECT ... FOR UPDATE).
+     * Deve ser chamado dentro de uma transação ativa.
+     * Garante que apenas uma requisição simultânea consiga consumir o token.
+     */
+    Optional<RefreshToken> findByTokenHashForUpdate(String tokenHash);
+
     /** Retorna todos os tokens ativos de uma família, para detecção de reutilização. */
     List<RefreshToken> findByFamilyId(UUID familyId);
 
