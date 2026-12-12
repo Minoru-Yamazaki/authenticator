@@ -35,7 +35,13 @@ public class RefreshTokenUseCase {
     private final TokenService tokenService;
     private final long refreshTokenExpirationMs;
 
-    @Transactional
+    /**
+     * noRollbackFor = DomainException.class: garante que a revogação da família
+     * (revokeAllByFamilyId) seja persistida mesmo quando a exceção de reutilização
+     * de token é lançada em seguida. Sem isso, o rollback desfaria o UPDATE bulk e
+     * os tokens da família continuariam ativos após a detecção de roubo.
+     */
+    @Transactional(noRollbackFor = DomainException.class)
     public TokenResult execute(RefreshTokenCommand command) {
         String incomingHash = Login.hashToken(command.refreshToken());
 
