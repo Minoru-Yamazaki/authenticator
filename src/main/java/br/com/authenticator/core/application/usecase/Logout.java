@@ -2,6 +2,7 @@ package br.com.authenticator.core.application.usecase;
 
 import br.com.authenticator.core.application.port.inbound.LogoutCommand;
 import br.com.authenticator.core.application.port.outbound.RefreshTokenRepository;
+import br.com.authenticator.core.application.port.outbound.TokenService;
 import lombok.AllArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,10 +20,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class Logout {
 
     private final RefreshTokenRepository refreshTokenRepository;
+    private final TokenService tokenService;
 
     @Transactional
     public void execute(LogoutCommand command) {
-        String tokenHash = Login.hashToken(command.refreshToken());
+        String tokenHash = tokenService.hashToken(command.refreshToken());
 
         refreshTokenRepository.findByTokenHash(tokenHash)
                 .ifPresent(token -> refreshTokenRepository.revokeAllByFamilyId(token.getFamilyId()));

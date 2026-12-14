@@ -44,8 +44,8 @@ public class UseCaseConfig {
     }
 
     @Bean
-    public Logout logoutUseCase(RefreshTokenRepository refreshTokenRepository) {
-        return new Logout(refreshTokenRepository);
+    public Logout logoutUseCase(RefreshTokenRepository refreshTokenRepository, TokenService tokenService) {
+        return new Logout(refreshTokenRepository, tokenService);
     }
 
     @Bean
