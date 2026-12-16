@@ -17,6 +17,7 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.UUID;
 
+
 /**
  * Caso de uso: autenticação por email e senha.
  * Erros de credencial retornam exceção genérica para evitar enumeração de usuários.
@@ -49,7 +50,7 @@ public class Login {
 
         String accessToken = tokenService.generateAccessToken(user);
         String rawRefreshToken = generateRawToken();
-        String refreshTokenHash = hashToken(rawRefreshToken);
+        String refreshTokenHash = tokenService.hashToken(rawRefreshToken);
 
         RefreshToken refreshToken = RefreshToken.builder()
                 .userId(user.getId())
@@ -67,16 +68,6 @@ public class Login {
         byte[] bytes = new byte[REFRESH_TOKEN_BYTES];
         SECURE_RANDOM.nextBytes(bytes);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-    }
-
-    static String hashToken(String raw) {
-        try {
-            var digest = java.security.MessageDigest.getInstance("SHA-256");
-            byte[] hash = digest.digest(raw.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            return Base64.getUrlEncoder().withoutPadding().encodeToString(hash);
-        } catch (java.security.NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 not available", e);
-        }
     }
 
 }

@@ -3,7 +3,7 @@ package br.com.authenticator.core.application.port.outbound;
 import br.com.authenticator.core.domain.entity.User;
 
 /**
- * Porta de saída para geração e validação de Access Tokens (JWT RS256).
+ * Porta de saída para geração, validação e hashing de tokens.
  */
 public interface TokenService {
 
@@ -15,5 +15,8 @@ public interface TokenService {
 
     /** Valida assinatura, emissor, audiência e expiração. */
     boolean isValid(String token);
+
+    /** Produz um hash unidirecional do refresh token raw para armazenamento seguro. */
+    String hashToken(String raw);
 
 }

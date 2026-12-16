@@ -43,7 +43,7 @@ public class RefreshTokenUseCase {
      */
     @Transactional(noRollbackFor = DomainException.class)
     public TokenResult execute(RefreshTokenCommand command) {
-        String incomingHash = Login.hashToken(command.refreshToken());
+        String incomingHash = tokenService.hashToken(command.refreshToken());
 
         // Lock pessimista: garante que apenas uma transação simultânea consiga
         // ler e consumir este token. Sem isso, duas requisições concorrentes com
@@ -71,7 +71,7 @@ public class RefreshTokenUseCase {
 
         // Emite novo refresh token na mesma família
         String rawNew = generateRawToken();
-        String hashNew = Login.hashToken(rawNew);
+        String hashNew = tokenService.hashToken(rawNew);
 
         RefreshToken newToken = RefreshToken.builder()
                 .userId(user.getId())

@@ -8,6 +8,8 @@ import io.restassured.response.Response;
 import lombok.AllArgsConstructor;
 
 import static io.restassured.RestAssured.given;
+import static org.hamcrest.Matchers.anyOf;
+import static org.hamcrest.Matchers.is;
 
 @AllArgsConstructor
 public class AuthSteps {
@@ -29,9 +31,9 @@ public class AuthSteps {
             .post("/auth/register")
         .then()
             // 201 on first registration, 409 if the scenario re-registers — both are acceptable
-            .statusCode(org.hamcrest.Matchers.anyOf(
-                    org.hamcrest.Matchers.is(201),
-                    org.hamcrest.Matchers.is(409)
+            .statusCode(anyOf(
+                    is(201),
+                    is(409)
             ));
     }
 
